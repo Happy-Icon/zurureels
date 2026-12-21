@@ -285,20 +285,16 @@ export function useRefreshReels() {
       enrichReelHosts((data as unknown as ReelRow[]) ?? []),
     );
     if (reels.length > 1) {
-      // Dynamic Feed Rotation (TikTok-style):
-      // When refreshed, guarantee that the new active feed displays a DIFFERENT reel at index 0
-      const candidateIndices: number[] = [];
-      for (let i = 0; i < reels.length; i++) {
-        if (!currentActiveId || reels[i].id !== currentActiveId) {
-          candidateIndices.push(i);
-        }
+      // Fisher-Yates shuffle on manual refresh so the feed feels genuinely randomized,
+      // while ensuring a different reel lands at index 0 when possible.
+      reels = [...reels];
+      for (let i = reels.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [reels[i], reels[j]] = [reels[j], reels[i]];
       }
-      if (candidateIndices.length > 0) {
-        const chosenIndex =
-          candidateIndices[Math.floor(Math.random() * candidateIndices.length)];
-        if (chosenIndex > 0) {
-          reels = [...reels.slice(chosenIndex), ...reels.slice(0, chosenIndex)];
-        }
+      if (currentActiveId && reels[0].id === currentActiveId) {
+        const swapIdx = 1 + Math.floor(Math.random() * (reels.length - 1));
+        [reels[0], reels[swapIdx]] = [reels[swapIdx], reels[0]];
       }
     }
 

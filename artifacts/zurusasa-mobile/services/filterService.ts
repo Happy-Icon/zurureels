@@ -43,7 +43,7 @@ export const DEFAULT_FILTERS: SearchFilters = {
   amenities: [],
   hostType: [],
   propertyType: null,
-  sortBy: 'recommended',
+  sortBy: 'newest',
 };
 
 const MAX_DEFAULT_PRICE = 150000;
@@ -481,8 +481,10 @@ export const filterService = {
         case 'newest':
           return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
         case 'recommended':
-        default:
-          return ratingB - ratingA;
+        default: {
+          if (ratingB !== ratingA) return ratingB - ratingA;
+          return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+        }
       }
     });
 
