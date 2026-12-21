@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/context/AuthContext';
 import { useCustomAlert } from '@/context/CustomAlertContext';
 import { supabase, type ExperienceRow } from '@/lib/supabase';
+import { HOST_PERSONA_VERIFICATION_ENABLED } from '@/constants/featureFlags';
 import { useHostEstablishments } from '@/lib/queries';
 import { notificationService } from '@/services/notificationService';
 import { uploadToCloudinaryMobile, getCloudinaryVideoThumbnail } from '@/lib/cloudinaryUpload';
@@ -689,10 +690,12 @@ export function useCreateReelForm() {
       return;
     }
 
-    const isVerified = user.user_metadata?.verification_status === 'verified';
-    if (!isVerified) {
-      setShowVerificationModal(true);
-      return;
+    if (HOST_PERSONA_VERIFICATION_ENABLED) {
+      const isVerified = user.user_metadata?.verification_status === 'verified';
+      if (!isVerified) {
+        setShowVerificationModal(true);
+        return;
+      }
     }
 
     if (!videoUri) {

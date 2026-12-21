@@ -30,6 +30,7 @@ import { resolveAvatarUrl } from '@/lib/avatar';
 import { useSavedEvents, useSavedReels } from '@/lib/queries';
 import { useNotifications } from '@/hooks/useNotifications';
 import { NotificationBadge } from '@/components/NotificationBadge';
+import { HOST_PERSONA_VERIFICATION_ENABLED } from '@/constants/featureFlags';
 import { Skeleton } from '@/components/Skeleton';
 import { HistoryBottomSheet } from '@/components/history/HistoryBottomSheet';
 
@@ -295,17 +296,21 @@ export default function ProfileScreen() {
       route: '/host/create-reel',
       showChevron: true,
     },
-    {
-      id: 'host_verification',
-      title: 'Host verification',
-      iconFamily: 'material',
-      iconName: 'shield-check-outline',
-      route: '/host/verification',
-      showChevron: true,
-      badge: isVerified
-        ? { label: 'Verified', tone: 'success' }
-        : { label: 'Verify now', tone: 'warning' },
-    },
+    ...(HOST_PERSONA_VERIFICATION_ENABLED
+      ? [
+          {
+            id: 'host_verification',
+            title: 'Host verification',
+            iconFamily: 'material' as const,
+            iconName: 'shield-check-outline',
+            route: '/host/verification',
+            showChevron: true,
+            badge: isVerified
+              ? { label: 'Verified', tone: 'success' as const }
+              : { label: 'Verify now', tone: 'warning' as const },
+          },
+        ]
+      : []),
     {
       id: 'refer_host',
       title: 'Refer a host',

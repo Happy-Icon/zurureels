@@ -20,6 +20,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { supabase } from '@/lib/supabase';
 import { formatToE164 } from '@/services/smsService';
 import { personaVerificationService } from '@/services/personaVerificationService';
+import { HOST_PERSONA_VERIFICATION_ENABLED } from '@/constants/featureFlags';
 import { Skeleton } from '@/components/Skeleton';
 import { PremiumLoader } from '@/components/PremiumLoader';
 
@@ -388,27 +389,29 @@ export default function PersonalInfoScreen() {
             </View>
 
             {/* 9. Identity verification */}
-            <View style={[styles.rowWrapper, { borderBottomColor: colors.border }]}>
-              <View style={styles.rowTop}>
-                <Text style={[styles.fieldLabel, { color: colors.text }]}>Identity verification</Text>
-                <Pressable
-                  testID="edit-identity-btn"
-                  onPress={() => {
-                    if (identityStatus === 'Verified') {
-                      setActiveEdit('identity_verification');
-                    } else {
-                      handleStartVerification();
-                    }
-                  }}
-                  hitSlop={8}
-                >
-                  <Text style={styles.actionBtnText}>
-                    {identityStatus === 'Verified' ? 'View' : 'Start'}
-                  </Text>
-                </Pressable>
+            {HOST_PERSONA_VERIFICATION_ENABLED || identityStatus === 'Verified' ? (
+              <View style={[styles.rowWrapper, { borderBottomColor: colors.border }]}>
+                <View style={styles.rowTop}>
+                  <Text style={[styles.fieldLabel, { color: colors.text }]}>Identity verification</Text>
+                  <Pressable
+                    testID="edit-identity-btn"
+                    onPress={() => {
+                      if (identityStatus === 'Verified') {
+                        setActiveEdit('identity_verification');
+                      } else {
+                        handleStartVerification();
+                      }
+                    }}
+                    hitSlop={8}
+                  >
+                    <Text style={styles.actionBtnText}>
+                      {identityStatus === 'Verified' ? 'View' : 'Start'}
+                    </Text>
+                  </Pressable>
+                </View>
+                <Text style={[styles.fieldValue, { color: colors.mutedForeground }]}>{identityStatus}</Text>
               </View>
-              <Text style={[styles.fieldValue, { color: colors.mutedForeground }]}>{identityStatus}</Text>
-            </View>
+            ) : null}
           </View>
         )}
       </ScrollView>
@@ -737,23 +740,25 @@ export default function PersonalInfoScreen() {
                     <Text style={styles.modalSaveBtnText}>Done</Text>
                   </Pressable>
 
-                  <Pressable
-                    onPress={handleStartVerification}
-                    disabled={saving}
-                    style={({ pressed }) => [
-                      styles.modalSaveBtn,
-                      {
-                        backgroundColor: 'transparent',
-                        borderWidth: 1,
-                        borderColor: colors.border,
-                      },
-                      pressed && { opacity: 0.85 },
-                    ]}
-                  >
-                    <Text style={[styles.modalSaveBtnText, { color: colors.text }]}>
-                      Re-verify Identity
-                    </Text>
-                  </Pressable>
+                  {HOST_PERSONA_VERIFICATION_ENABLED ? (
+                    <Pressable
+                      onPress={handleStartVerification}
+                      disabled={saving}
+                      style={({ pressed }) => [
+                        styles.modalSaveBtn,
+                        {
+                          backgroundColor: 'transparent',
+                          borderWidth: 1,
+                          borderColor: colors.border,
+                        },
+                        pressed && { opacity: 0.85 },
+                      ]}
+                    >
+                      <Text style={[styles.modalSaveBtnText, { color: colors.text }]}>
+                        Re-verify Identity
+                      </Text>
+                    </Pressable>
+                  ) : null}
                 </View>
               ) : (
                 <Pressable

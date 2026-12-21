@@ -16,6 +16,7 @@ import { supabase } from '@/lib/supabase';
 import { useCustomAlert } from '@/context/CustomAlertContext';
 import { PersonaVerificationModal } from '@/components/verification/PersonaVerificationModal';
 import { personaVerificationService } from '@/services/personaVerificationService';
+import { HOST_PERSONA_VERIFICATION_ENABLED } from '@/constants/featureFlags';
 import { useColors, useTheme } from '@/hooks/useColors';
 import { PremiumLoader } from '@/components/PremiumLoader';
 
@@ -123,7 +124,17 @@ export default function HostVerificationScreen() {
         </View>
 
         {/* 3. Status or Benefits Cards */}
-        {status === 'verified' ? (
+        {!HOST_PERSONA_VERIFICATION_ENABLED ? (
+          <View style={[styles.statusCardVerified, { backgroundColor: isDark ? '#064E3B20' : '#F0FDF4', borderColor: isDark ? '#05966940' : '#BBF7D0' }]}>
+            <Feather name="check-circle" size={36} color="#16A34A" />
+            <Text style={[styles.statusTitleVerified, { color: isDark ? '#A7F3D0' : '#166534' }]}>
+              No Verification Required
+            </Text>
+            <Text style={[styles.statusSubVerified, { color: isDark ? '#A7F3D0' : '#166534' }]}>
+              Identity verification is currently disabled. You can freely publish reels, create listings, and set up payouts right away.
+            </Text>
+          </View>
+        ) : status === 'verified' ? (
           <View style={[styles.statusCardVerified, { backgroundColor: isDark ? '#064E3B20' : '#F0FDF4', borderColor: isDark ? '#05966940' : '#BBF7D0' }]}>
             <Feather name="check-circle" size={36} color="#16A34A" />
             <Text style={[styles.statusTitleVerified, { color: isDark ? '#A7F3D0' : '#166534' }]}>Identity Verified!</Text>

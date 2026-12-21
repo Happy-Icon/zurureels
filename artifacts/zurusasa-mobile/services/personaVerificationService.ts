@@ -1,5 +1,6 @@
 import { NativeModules, Platform } from 'react-native';
 import { supabase } from '@/lib/supabase';
+import { HOST_PERSONA_VERIFICATION_ENABLED } from '@/constants/featureFlags';
 
 // Safely import Persona SDK v2
 let PersonaSDK: typeof import('react-native-persona') | null = null;
@@ -109,6 +110,11 @@ export const personaVerificationService = {
     onCanceled,
     onError,
   }: VerificationLaunchOptions): Promise<void> {
+    if (!HOST_PERSONA_VERIFICATION_ENABLED) {
+      onError?.('Identity verification is currently disabled and not required.');
+      return;
+    }
+
     if (!userId) {
       onError?.('User ID is required to start identity verification.');
       return;

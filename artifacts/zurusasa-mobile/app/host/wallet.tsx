@@ -22,6 +22,7 @@ import { useCustomAlert } from '@/context/CustomAlertContext';
 import { Skeleton } from '@/components/Skeleton';
 import { PremiumLoader } from '@/components/PremiumLoader';
 import { PersonaVerificationModal } from '@/components/verification/PersonaVerificationModal';
+import { HOST_PERSONA_VERIFICATION_ENABLED } from '@/constants/featureFlags';
 
 interface PayoutMethod {
   id: string;
@@ -301,12 +302,14 @@ export default function HostWalletScreen() {
 
   // Add new payout method & register with Paystack Transfer Recipient Edge Function
   const handleAddPayoutMethod = async () => {
-    const isVerified =
-      profile?.verification_status === 'verified' ||
-      user?.user_metadata?.verification_status === 'verified';
-    if (!isVerified) {
-      setShowVerificationModal(true);
-      return;
+    if (HOST_PERSONA_VERIFICATION_ENABLED) {
+      const isVerified =
+        profile?.verification_status === 'verified' ||
+        user?.user_metadata?.verification_status === 'verified';
+      if (!isVerified) {
+        setShowVerificationModal(true);
+        return;
+      }
     }
 
     const activeMethodType = newMethodType;
