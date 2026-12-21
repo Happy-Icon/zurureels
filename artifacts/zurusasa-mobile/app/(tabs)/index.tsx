@@ -51,12 +51,7 @@ function ZuruFlowFeed() {
   const { width, height } = useWindowDimensions();
   const isFocused = useIsFocused();
   const { isOnline } = useNetworkStatus();
-  // Defaults to false on every fresh app open so newest reels/events/offers appear first.
-  // Turns true after a manual pull-to-refresh or tab tap so the randomized refresh order is kept.
-  const [isShuffled, setIsShuffled] = useState<boolean>(false);
-  const { reels, isLoading, isError, refetch } = usePersonalizedReels(user?.id, {
-    preserveOrder: isShuffled,
-  });
+  const { reels, isLoading, isError, refetch } = usePersonalizedReels(user?.id);
   const refreshReels = useRefreshReels();
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
 
@@ -113,7 +108,6 @@ function ZuruFlowFeed() {
       const activeReelId = zuruReels[activeIndexZuru]?.id ?? zuruReels[0]?.id;
 
       await refreshReels(activeReelId);
-      setIsShuffled(true);
 
       // Smooth scroll back to top so the new active reel is immediately displayed and played
       if (currentStreamRef.current === 'zuruflow') {

@@ -812,7 +812,7 @@ export function useCreateReelForm() {
 
     setUploading(true);
     setUploadProgress(15);
-    setUploadStatusText('Publishing Reel');
+    setUploadStatusText('Preparing media assets...');
 
     try {
       // 1. Video & Thumbnail Upload to Cloudinary
@@ -827,6 +827,7 @@ export function useCreateReelForm() {
           finalThumbUrl = getCloudinaryVideoThumbnail(videoUri);
         } else {
           try {
+            setUploadStatusText('Uploading high-res video...');
             const cRes = await uploadToCloudinaryMobile(videoUri, {
               resourceType: 'video',
               folder: 'reels',
@@ -846,6 +847,7 @@ export function useCreateReelForm() {
           finalThumbUrl = thumbnailUri;
         } else {
           try {
+            setUploadStatusText('Uploading cover image...');
             const cThumbRes = await uploadToCloudinaryMobile(thumbnailUri, {
               resourceType: 'image',
               folder: 'reels',
@@ -858,6 +860,13 @@ export function useCreateReelForm() {
       }
 
       setUploadProgress(70);
+      setUploadStatusText(
+        contentType === 'event'
+          ? 'Creating Event listing...'
+          : contentType === 'special_offer'
+          ? 'Creating Special Offer...'
+          : 'Saving experience details...',
+      );
 
       const isStay = category === 'accommodation' && contentType === 'experience';
       const parsedMaxGuests = Math.max(1, parseInt(maxGuests, 10) || 2);
@@ -1188,6 +1197,7 @@ export function useCreateReelForm() {
       }
 
       setUploadProgress(90);
+      setUploadStatusText('Publishing Reel to ZuruFlow...');
 
       await insertReelSafely({
         user_id: user.id,
@@ -1207,7 +1217,7 @@ export function useCreateReelForm() {
         expires_at: reelExpiresAtIso,
       });
 
-      await invalidateServerCache('invalidate_reels_feed').catch(() => null);
+      invalidateServerCache('invalidate_reels_feed').catch(() => null);
       queryClient.invalidateQueries({ queryKey: ['reels'] }).catch(() => null);
       queryClient.invalidateQueries({ queryKey: ['upcoming-events'] }).catch(() => null);
       queryClient.invalidateQueries({ queryKey: ['active-special-offers'] }).catch(() => null);

@@ -356,7 +356,7 @@ export function CreateReelBottomDock({
               <View style={styles.uploadingRow}>
                 <PremiumLoader color="#FFFFFF" size={5} />
                 <Text style={styles.publishBtnText}>
-                  {uploadStatusText || 'Publishing Reel'}
+                  {uploadStatusText || `Uploading (${uploadProgress}%)...`}
                 </Text>
               </View>
             ) : (
